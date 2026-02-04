@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "quiz-topic-math",
+      "description": "An image representing mathematics",
+      "imageUrl": "https://images.unsplash.com/photo-1716397696360-8783bbda1339?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtYXRoZW1hdGljcyUyMGdlb21ldHJ5fGVufDB8fHx8MTc3MDE0MjQ2NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mathematics geometry"
+    },
+    {
+      "id": "quiz-topic-science",
+      "description": "An image representing science",
+      "imageUrl": "https://images.unsplash.com/photo-1614934273314-9ecfca36fc7f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzY2llbmNlJTIwbGFib3JhdG9yeXxlbnwwfHx8fDE3NzAwODY1MzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "science laboratory"
+    },
+    {
+      "id": "quiz-topic-history",
+      "description": "An image representing history",
+      "imageUrl": "https://images.unsplash.com/photo-1565022074331-68c473aeba1b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxoaXN0b3J5JTIwYW5jaWVudHxlbnwwfHx8fDE3NzAxODMzNTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "history ancient"
+    },
+    {
+      "id": "quiz-topic-geography",
+      "description": "An image representing geography",
+      "imageUrl": "https://images.unsplash.com/photo-1723306743319-a7928c2e628d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxnZW9ncmFwaHklMjBtYXB8ZW58MHx8fHwxNzcwMDU4MTM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "geography map"
+    },
+    {
+      "id": "quiz-topic-art",
+      "description": "An image representing art",
+      "imageUrl": "https://images.unsplash.com/photo-1578926375605-eaf7559b1458?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxhcnQlMjBwYWludGluZ3xlbnwwfHx8fDE3NzAwODMxODB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "art painting"
+    },
+    {
+      "id": "user-avatar",
+      "description": "A placeholder for a user avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzAxMzM3NzB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "ai-avatar",
+      "description": "A placeholder for an AI avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1767716134877-82b74809e431?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxyb2JvdCUyMHRlY2hub2xvZ3l8ZW58MHx8fHwxNzcwMTYxNDY2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "robot technology"
+    }
+  ]
 }

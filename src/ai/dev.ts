@@ -1,1 +1,7 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/summarize-chat-history.ts';
+import '@/ai/flows/ai-mentor-chatbot.ts';
+import '@/ai/flows/quiz-question-generator.ts';
+import '@/ai/flows/quiz-answer-evaluator.ts';
