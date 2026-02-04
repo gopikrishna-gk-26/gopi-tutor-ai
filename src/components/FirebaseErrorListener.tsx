@@ -1,39 +1,39 @@
 'use client';
-
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
+import { AuthError, FirestorePermissionError } from '@/firebase/errors';
+import { useToast } from '@/hooks/use-toast';
 
-/**
- * An invisible component that listens for globally emitted 'permission-error' events.
- * It throws any received error to be caught by Next.js's global-error.tsx.
- */
 export function FirebaseErrorListener() {
-  // Use the specific error type for the state for type safety.
-  const [error, setError] = useState<FirestorePermissionError | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
-    // The callback now expects a strongly-typed error, matching the event payload.
-    const handleError = (error: FirestorePermissionError) => {
-      // Set error in state to trigger a re-render.
-      setError(error);
+    const handleAuthError = (error: AuthError) => {
+      console.error('Authentication Error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Error',
+        description: error.message,
+      });
     };
 
-    // The typed emitter will enforce that the callback for 'permission-error'
-    // matches the expected payload type (FirestorePermissionError).
-    errorEmitter.on('permission-error', handleError);
+    const handlePermissionError = (error: FirestorePermissionError) => {
+      console.error(error.message);
+      toast({
+        variant: 'destructive',
+        title: 'Permission Denied',
+        description: "You don't have permission to do that.",
+      });
+    };
 
-    // Unsubscribe on unmount to prevent memory leaks.
+    errorEmitter.on('auth-error', handleAuthError);
+    errorEmitter.on('permission-error', handlePermissionError);
+
     return () => {
-      errorEmitter.off('permission-error', handleError);
+      errorEmitter.off('auth-error', handleAuthError);
+      errorEmitter.off('permission-error', handlePermissionError);
     };
-  }, []);
+  }, [toast]);
 
-  // On re-render, if an error exists in state, throw it.
-  if (error) {
-    throw error;
-  }
-
-  // This component renders nothing.
   return null;
 }
