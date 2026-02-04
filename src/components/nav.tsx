@@ -36,16 +36,17 @@ export function Nav() {
     <SidebarMenu>
       {links.map((link) => (
         <SidebarMenuItem key={link.href}>
-          <Link href={link.href} passHref legacyBehavior>
-            <SidebarMenuButton
-              isActive={pathname.startsWith(link.href)}
-              tooltip={link.label}
-              className="justify-start"
-            >
+          <SidebarMenuButton
+            asChild
+            isActive={pathname.startsWith(link.href)}
+            tooltip={link.label}
+            className="justify-start"
+          >
+            <Link href={link.href}>
               <link.icon className="h-5 w-5" />
               <span>{link.label}</span>
-            </SidebarMenuButton>
-          </Link>
+            </Link>
+          </SidebarMenuButton>
         </SidebarMenuItem>
       ))}
     </SidebarMenu>
