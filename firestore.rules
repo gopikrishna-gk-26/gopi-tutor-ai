@@ -1,0 +1,142 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model where all user-generated
+ * data is private. The security model is built entirely on path-based authorization,
+ * ensuring that a user can only ever access data that exists within their own dedicated
+ * document tree.
+ *
+ * Data Structure: All data is organized hierarchically under a top-level `users` collection.
+ * Each user has a unique document tree at the path `/users/{userId}`, which contains
+ * their profile, quiz history, and chatbot interactions in separate subcollections.
+ * This structural segregation guarantees that queries for one user's data cannot
+ * accidentally leak information from another user.
+ *
+ * Key Security Decisions:
+ * - Default Deny: All operations are denied by default. Access is only granted explicitly.
+ * - No Public Data: There are no publicly readable collections. All access requires
+ *   user authentication.
+ * - User Isolation: A user cannot read, write, or even list the existence of data
+ *   belonging to any other user.
+ * - Path & Data Consistency: For write operations, rules enforce that internal ID fields
+ *   (e.g., a `userId` field within a document) must match the corresponding user ID
+ *   in the document's path. This maintains relational integrity and prevents data
+ *   from being misplaced or mis-attributed.
+ *
+ * Denormalization for Authorization: Denormalization is not required for this security model.
+ * The user's UID is present in every document path, making it the sole piece of
+ * information needed for authorization. This avoids extra document reads (`get` calls)
+ * and results in highly performant and scalable security rules.
+ *
+ * Structural Segregation: User data is naturally segregated by the `/users/{userId}` path
+ * structure. There is no mixing of public and private data, which simplifies rule logic
+ * and enhances security for list operations.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the fundamental check for ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the user is the owner and the document already exists.
+     * CRITICAL for safe update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates that a user is creating their own profile document, enforcing
+     * consistency between the path and the document's internal `id` field.
+     */
+    function isCreatingOwnProfile(userId, profileId) {
+      return isOwner(userId) && userId == profileId && request.resource.data.id == userId;
+    }
+    
+    /**
+     * Enforces immutability of the profile's internal `id` field during updates.
+     */
+    function isUpdatingOwnProfile(userId, profileId) {
+      return isExistingOwner(userId) && userId == profileId && request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * Validates that a new document in a user's subcollection has its internal
+     * `userId` field correctly set to the owner's UID.
+     */
+    function isCreatingOwnedDocument(userId) {
+      return isOwner(userId) && request.resource.data.userId == userId;
+    }
+    
+    /**
+     * Enforces immutability of the internal `userId` field for documents in
+     * a user's subcollection during updates.
+     */
+    function isUpdatingOwnedDocument(userId) {
+      return isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+    }
+
+    // ------------------------------------------------------------------------
+    // User Data Collections
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description A user's profile document. Only the user can manage their own profile.
+     * @path /users/{userId}/profiles/{profileId}
+     * @allow (get) An authenticated user with UID 'user_abc' reads their own profile at `/users/user_abc/profiles/user_abc`.
+     * @deny  (get) User 'user_xyz' tries to read the profile at `/users/user_abc/profiles/user_abc`.
+     * @deny  (create) User 'user_abc' tries to create a profile where the document ID is not their own UID, e.g., `/users/user_abc/profiles/another_id`.
+     * @principle Restricts access to a user's own data tree and enforces relational integrity.
+     */
+    match /users/{userId}/profiles/{profileId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isCreatingOwnProfile(userId, profileId);
+      allow update: if isUpdatingOwnProfile(userId, profileId);
+      allow delete: if isExistingOwner(userId) && profileId == userId;
+    }
+
+    /**
+     * @description A user's private quiz history. Only the user can view or modify their history.
+     * @path /users/{userId}/quizHistory/{quizHistoryId}
+     * @allow (create) An authenticated user 'user_abc' creates a new quiz history entry in their own subcollection `/users/user_abc/quizHistory/...`.
+     * @deny  (list) A signed-in user 'user_xyz' attempts to list documents at `/users/user_abc/quizHistory`.
+     * @principle Enforces document ownership for all operations within a user's private subcollection.
+     */
+    match /users/{userId}/quizHistory/{quizHistoryId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isCreatingOwnedDocument(userId);
+      allow update: if isUpdatingOwnedDocument(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description A user's private chatbot interactions. Only the user can access their own chat logs.
+     * @path /users/{userId}/chatbotInteractions/{chatbotInteractionId}
+     * @allow (get) An authenticated user 'user_abc' reads a specific chat interaction from `/users/user_abc/chatbotInteractions/...`.
+     * @deny  (update) User 'user_xyz' tries to modify a chat interaction belonging to 'user_abc'.
+     * @principle Restricts access to a user's own data tree, ensuring privacy of conversation logs.
+     */
+    match /users/{userId}/chatbotInteractions/{chatbotInteractionId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isCreatingOwnedDocument(userId);
+      allow update: if isUpdatingOwnedDocument(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
